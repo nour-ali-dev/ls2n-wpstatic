@@ -1,0 +1,191 @@
+Project WPStatic {
+  database_type: 'MySQL'
+  Note: 'LS2N WordPress static export tool'
+}
+
+Enum UserStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+}
+
+Enum TokenType {
+  ACCOUNT_ACTIVATION
+  PASSWORD_RESET
+}
+
+Enum TriggerType {
+  MANUAL
+  SCHEDULED
+  RETRY
+}
+
+Enum ExportStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SKIPPED
+}
+
+Enum LogLevel {
+  INFO
+  WARNING
+  ERROR
+}
+
+Enum NotificationType {
+  EXPORT_SUCCEEDED
+  EXPORT_FAILED
+  DYNAMIC_CONTENT_LOST
+}
+
+Table User {
+  id bigint [pk, increment]
+  firstName varchar(100) [not null]
+  lastName varchar(100) [not null]
+  email varchar(254) [not null, unique]
+  passwordHash varchar(255) [null]
+  isAdmin boolean [not null, default: false]
+  status UserStatus [not null, default: 'PENDING']
+  createdAt datetime [not null]
+  updatedAt datetime [not null]
+}
+
+Table UserToken {
+  id bigint [pk, increment]
+  userId bigint [not null]
+  tokenHash varchar(255) [not null, unique]
+  type TokenType [not null]
+  createdAt datetime [not null]
+  expiresAt datetime [not null]
+  usedAt datetime [null]
+}
+
+Table Site {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  sourceUrl varchar(2048) [not null]
+  publicUrl varchar(750) [not null, unique]
+  destinationPath varchar(750) [not null, unique]
+  scheduleId bigint [null]
+  isActive boolean [not null, default: true]
+  createdAt datetime [not null]
+  updatedAt datetime [not null]
+}
+
+Table SiteEditor {
+  userId bigint [not null]
+  siteId bigint [not null]
+  assignedBy bigint [not null]
+  assignedAt datetime [not null]
+
+  indexes {
+    (userId, siteId) [pk]
+  }
+}
+
+Table Schedule {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  cronExpression varchar(100) [not null]
+  nextRunAt datetime [null, note: 'Required when active']
+  isActive boolean [not null, default: true]
+  createdBy bigint [not null]
+  createdAt datetime [not null]
+  updatedAt datetime [not null]
+
+  indexes {
+    (isActive, nextRunAt)
+  }
+}
+
+Table Export {
+  id bigint [pk, increment]
+  siteId bigint [not null]
+  triggeredBy bigint [null, note: 'Original human initiator']
+  scheduleId bigint [null]
+  retryOfId bigint [null]
+  triggerType TriggerType [not null]
+  forceFullExport boolean [not null]
+  status ExportStatus [not null, default: 'PENDING']
+  createdAt datetime [not null]
+  startedAt datetime [null]
+  finishedAt datetime [null]
+  errorMessage text [null]
+
+  indexes {
+    (status, createdAt, id)
+    (siteId, status)
+  }
+
+  Note: 'At most one PENDING and one RUNNING export per site. Enforce atomically when queuing and claiming jobs.'
+}
+
+Table ExportRequester {
+  exportId bigint [not null]
+  userId bigint [not null]
+  requestedAt datetime [not null]
+
+  indexes {
+    (exportId, userId) [pk]
+  }
+}
+
+Table ExportLog {
+  id bigint [pk, increment]
+  exportId bigint [not null]
+  level LogLevel [not null]
+  step varchar(50) [not null]
+  message text [not null]
+  createdAt datetime [not null]
+}
+
+Table SiteResource {
+  id bigint [pk, increment]
+  siteId bigint [not null]
+  resourceUrl varchar(750) [not null]
+  contentHash char(64) [not null, note: 'SHA-256 in hexadecimal']
+  updatedAt datetime [not null]
+
+  indexes {
+    (siteId, resourceUrl) [unique]
+  }
+}
+
+Table Notification {
+  id bigint [pk, increment]
+  exportId bigint [not null]
+  type NotificationType [not null]
+  message text [not null]
+  createdAt datetime [not null]
+}
+
+Table NotificationRecipient {
+  notificationId bigint [not null]
+  userId bigint [not null]
+  readAt datetime [null]
+  emailSentAt datetime [null]
+
+  indexes {
+    (notificationId, userId) [pk]
+  }
+}
+
+Ref: UserToken.userId > User.id
+Ref: SiteEditor.userId > User.id
+Ref: SiteEditor.siteId > Site.id
+Ref: SiteEditor.assignedBy > User.id
+Ref: Schedule.createdBy > User.id
+Ref: Site.scheduleId >? Schedule.id
+Ref: Export.siteId > Site.id
+Ref: Export.triggeredBy >? User.id
+Ref: Export.scheduleId >? Schedule.id
+Ref: Export.retryOfId >? Export.id
+Ref: ExportRequester.exportId > Export.id
+Ref: ExportRequester.userId > User.id
+Ref: ExportLog.exportId > Export.id
+Ref: SiteResource.siteId > Site.id
+Ref: Notification.exportId > Export.id
+Ref: NotificationRecipient.notificationId > Notification.id
+Ref: NotificationRecipient.userId > User.id

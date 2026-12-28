@@ -58,9 +58,11 @@ Supprimez les rubriques qui ne s’appliquent pas.
 
 **Précondition** — L’administrateur est connecté et le site est enregistré.
 
-**État** — Scénario à préciser et diagramme à construire. La portée de la planification, commune ou propre à chaque site, reste à confirmer.
+**Résultats** — L’outil indique la prochaine échéance ou signale les paramètres invalides ou l’échec de l’enregistrement.
 
-![Configuration de la planification des exports](configuration-planification-haut-niveau.svg) -->
+**Choix proposé** — Plusieurs sites peuvent partager une planification. Chaque site peut suivre au plus une planification.
+
+![Configuration de la planification des exports](configuration-planification-haut-niveau.svg)
 
 #### Export manuel
 
@@ -80,7 +82,7 @@ Supprimez les rubriques qui ne s’appliquent pas.
 
 **Préconditions** — Le site et sa planification sont configurés.
 
-**Déroulement** — L’échéance déclenche le même processus de récupération, génération et publication que l’export manuel. Le résultat est enregistré pour consultation ultérieure.
+**Déroulement** — L’échéance déclenche une demande en arrière-plan. Selon la conception proposée, une vérification complète peut éviter la publication si rien n’a changé et qu’aucune demande manuelle ne force l’export.
 
 **Échecs pris en compte** — Récupération, génération ou publication, avec maintien de la dernière version publiée.
 
@@ -95,3 +97,4 @@ Supprimez les rubriques qui ne s’appliquent pas.
 
 ## Schéma de la base de données
 
+[Consulter le modèle de données et sa source DBML](../database/README.md)
