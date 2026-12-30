@@ -1,15 +1,19 @@
 # Architecture proposée
 
-Deux modules du backend partagent une base relationnelle. Un moteur autonome prépare et publie les fichiers. Le choix du langage, du framework et du mode d’appel du moteur reste ouvert.
+## Export en ligne de commande
 
-## Déroulement d’un export
+Le programme Java lit la configuration de chaque site dans un fichier CSV. Il lance Wget pour récupérer les pages et les ressources dans un répertoire temporaire, puis vérifie la copie obtenue. Il ne remplace la copie précédente qu’après validation.
 
-1. Pour une demande manuelle, le backend identifie l’utilisateur et vérifie ses droits sur le site. Pour une échéance, le planificateur sélectionne les sites actifs concernés.
-2. L’orchestration crée ou réutilise un travail en attente. L’utilisateur peut consulter son identifiant sans attendre la publication.
-3. Le worker réserve le premier travail admissible. Il récupère la configuration et les empreintes de la dernière publication.
-4. Le moteur récupère les ressources. Selon le mode demandé, il vérifie les changements ou génère une copie complète. Il valide cette copie avant publication.
-5. Le backend enregistre le résultat et les journaux. Il remplace les empreintes uniquement après confirmation de publication et transmet les événements au module de notifications.
+Si un site échoue, le programme indique le site et le motif de l’échec, puis passe au suivant. Ce parcours doit pouvoir fonctionner sur un poste de développement sans base de données.
 
-Une panne entre la publication et la mise à jour de la base peut laisser deux états incohérents. Définir un contrôle de reprise avant de relancer automatiquement un processus dont l’issue est inconnue.
+## Intégration envisagée
 
-Voir les [interfaces proposées](contracts/README.md) et la [répartition du travail](repartition-des-taches.md).
+| Composant | Responsabilité |
+| --- | --- |
+| Gestion des sites | Vérifier les droits, conserver les paramètres de publication et identifier les éditeurs concernés. |
+| Orchestration | Déclencher les exports manuels et planifiés, suivre leur état et conserver les résultats. |
+| Moteur d’export | Récupérer les ressources, adapter les liens, valider la copie et signaler le résultat de la publication. |
+
+Une demande acceptée peut attendre dans la file. Le suivi doit donc distinguer l’acceptation de la demande et la publication effective du site.
+
+Voir les [échanges proposés](contracts/README.md) et les [scénarios de séquence](diagrams/README.md).

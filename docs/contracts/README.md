@@ -1,18 +1,31 @@
-# Interfaces proposées
+# Interface proposée entre le backend et le moteur
 
-Document de discussion. Les noms, types, codes d’erreur et mécanismes de transport restent à convenir avant de figer les contrats.
+## Utilisation autonome
 
-| Appel | Données transmises | Résultat attendu |
+Le fichier CSV contient une ligne par site. Les trois champs obligatoires sont l’URL source, le domaine public et le répertoire de sortie. Un nom de site facultatif facilite la lecture des résultats.
+
+```csv
+siteName,sourceUrl,publicDomain,outputDirectory
+Équipe A,https://intranet.example.org/equipe-a/,equipe-a.example.org,./exports/equipe-a
+```
+
+## Demande du backend
+
+Une proposition consiste à lancer le moteur en ligne de commande pour un seul site et à échanger des fichiers JSON. Le backend vérifie les droits et reste responsable de la base de données.
+
+| Sens | Fichier | Contenu |
 | --- | --- | --- |
-| Orchestration vers gestion | Identité authentifiée et identifiant du site | Autorisation ou refus, configuration du site actif si autorisé |
-| Gestion vers orchestration | Identifiant de planification | Existence et état de la règle |
-| Orchestration vers gestion | Identifiant de planification | Sites actifs associés |
-| Worker vers moteur | Mode, identifiant du site, URL source, URL publique, destination, référence des ressources, indicateur de génération forcée | Résultat, avertissements, étapes et nouvelles empreintes en cas de publication réussie |
-| Orchestration vers notifications | Site, export, déclencheur initial, demandeurs et événement | Notifications selon les rôles et canaux |
+| Entrée | `request.json` | Identifiants de l’export et du site, paramètres de publication, options et indicateur d’export forcé. |
+| Entrée | `previous-resources.json` | Empreintes des ressources de la dernière publication réussie, par URL source. |
+| Sortie | `result.json` | État, confirmation de publication, dates, statistiques et erreur éventuelle. |
+| Sortie | `resources.json` | Nouvelles empreintes par URL source. |
+| Sortie | `warnings.json` | Avertissements associés aux pages et ressources concernées. |
+| Sortie | `events.json` | Étapes et événements utiles au suivi. |
 
-## Points à convenir
+Le journal technique `execution.log` sert au diagnostic. Le backend ne remplace les empreintes de référence qu’après confirmation de la publication. Une ressource inaccessible pendant le téléchargement ne suffit pas à conclure qu’elle a été supprimée.
 
-- Comparer l’appel d’une bibliothèque et l’exécution d’un outil en ligne de commande avec des échanges JSON. Le moteur doit être testable indépendamment de MySQL.
-- Distinguer une vérification seule, qui rapporte les changements, d’un export qui peut aboutir à `SUCCEEDED`, `FAILED` ou `SKIPPED`.
-- Définir le traitement des délais dépassés, des sorties invalides, des erreurs partielles et des pertes de contact après publication.
-- Prévoir des exemples d’entrée et de sortie communs aux tests du backend et du moteur une fois le format validé.
+## Points à valider
+
+- Confirmer les noms de champs, les unités et les codes de sortie avec un exemple commun de réussite et un exemple d’échec.
+- Faire correspondre les résultats du moteur au [modèle de données](../database/README.md). La correspondance proposée est `SUCCESS → SUCCEEDED`, `UNCHANGED → SKIPPED` et `FAILED → FAILED`.
+- Définir comment signaler une publication dont le résultat est absent ou illisible.

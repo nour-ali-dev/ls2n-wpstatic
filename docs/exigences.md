@@ -1,8 +1,17 @@
 # Exigences de WPStatic
 
-**Base de discussion pour la V1.** Erwan privilégie la possibilité pour l’éditeur de déclencher un export de son propre site en complément de la planification. La file d’attente est une solution envisagée pour gérer la charge. L’équipe doit encore valider les détails ci-dessous.
+## Première étape en console
 
-## Critères d’acceptation proposés
+| Fonction | Critère de vérification |
+| --- | --- |
+| Lire la configuration | Pour chaque site, lire l’URL source, le domaine public et le répertoire de sortie. |
+| Valider une entrée | Signaler les champs manquants, une URL incorrecte ou une destination inaccessible. |
+| Exporter un site | Lancer Wget depuis Java, puis ouvrir la copie sur un serveur local et vérifier la navigation, les images et les styles. |
+| Traiter plusieurs sites | Si le deuxième site échoue, conserver sa copie précédente, signaler la cause et poursuivre avec le troisième. |
+
+## Application complète
+
+Les critères ci-dessous décrivent les fonctionnalités envisagées au-delà de l’outil en console. Les détails d’intégration restent à valider en équipe.
 
 | Référence | Fonction | Résultat observable |
 | --- | --- | --- |
@@ -31,4 +40,4 @@
 
 Une échéance crée un export pour le site A. Avant son démarrage, deux éditeurs affectés à A demandent une publication immédiate. Un troisième éditeur, affecté uniquement à B, tente la même opération sur A.
 
-Résultat attendu selon la conception proposée : un seul travail en attente pour A, deux demandeurs, un refus d’accès pour le troisième éditeur et un export complet, même si les empreintes sont identiques. Le déclencheur initial reste `SCHEDULED`.
+La file doit contenir un seul travail pour A avec deux demandeurs. Le backend refuse la troisième demande. L’export doit être complet, même si les empreintes sont identiques. Le déclencheur initial reste `SCHEDULED`.
