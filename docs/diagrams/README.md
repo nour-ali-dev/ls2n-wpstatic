@@ -1,100 +1,97 @@
-# Diagrammes UML
+# UML diagrams
 
-[Retour à la présentation du projet](../../README.md)
+[Back to the project overview](../../README.md)
 
-## Ajouter ou modifier un diagramme
+## Adding or updating a diagram
 
-Placez le fichier SVG et sa source éditable dans ce dossier.
+Place the SVG file and its editable source in this directory.
 
-Pour présenter un diagramme, copiez le modèle ci-dessous dans la section
-correspondante. Remplacez les textes entre crochets et le nom du fichier.
-Supprimez les rubriques qui ne s’appliquent pas.
+Copy the template into the relevant section. Replace the bracketed text and filenames, then remove any sections that do not apply.
 
-### Modèle à copier
+### Copyable template
 
 ```markdown
-#### [Titre du diagramme]
+#### [Diagram title]
 
-**Description**  
-[Décrivez l’objectif du diagramme.]
+**Description**
 
-**Préconditions**  
-[Indiquez les conditions nécessaires au démarrage du scénario.]
+[Describe the purpose of the diagram.]
 
-**Résultats attendus**  
-[Décrivez les résultats en cas de succès et d’échec.]
+**Preconditions**
 
-**Hypothèses**  
-[Précisez les hypothèses et les choix de conception.]
+[List the conditions that must hold before the scenario starts.]
 
-![Description du diagramme](NOM-DU-FICHIER.svg)
+**Expected results**
 
-[Source éditable](NOM-DU-FICHIER-SOURCE)
+[Describe the outcomes for both success and failure.]
+
+**Assumptions**
+
+[State any assumptions and design decisions.]
+
+![Diagram description](FILE-NAME.svg)
+
+[Editable source](SOURCE-FILE-NAME)
 ```
 
-## Diagrammes de cas d’utilisation
+## Use case diagrams
 
+## Sequence diagrams
 
-## Diagrammes de séquence
+### High-level sequences
 
-### Séquences de haut niveau
+#### Site configuration and publication settings
 
-#### Configuration d’un site et de sa publication
+**Goal** — Save the source URL, destination directory, public domain and assigned editor.
 
-**Objectif** — Enregistrer l’URL source, le répertoire de destination, le domaine public et l’éditeur responsable.
+**Precondition** — The administrator is signed in.
 
-**Précondition** — L’administrateur est connecté.
+**Outcome** — The tool saves the configuration or reports a validation or storage error.
 
-**Résultats** — La configuration est enregistrée, ou l’outil signale une erreur de validation ou d’enregistrement.
+**Assumption** — The administrator adds the site directly. The team still needs to confirm whether editors can request that a site be added.
 
-**Hypothèse du scénario** — L’administrateur ajoute directement le site. Le parcours de demande d’ajout par un éditeur reste à confirmer.
+![Site configuration and publication settings, including success and failure paths](site-configuration-high-level.svg)
 
+#### Export schedule configuration
 
-![Configuration d’un site et de sa publication, avec succès et échecs](configuration-site-haut-niveau.svg) 
+**Goal** — Set or change the timing and frequency of automatic exports.
 
-#### Configuration de la planification
+**Preconditions** — The administrator is signed in and the site is registered.
 
-**Objectif** — Définir ou modifier les horaires et la fréquence des exports automatiques.
+**Outcome** — The tool displays the next run time, identifies invalid settings or reports that it could not save the schedule.
 
-**Précondition** — L’administrateur est connecté et le site est enregistré.
+**Proposed design** — Multiple sites can share a schedule. Each site can have at most one schedule.
 
-**Résultats** — L’outil indique la prochaine échéance ou signale les paramètres invalides ou l’échec de l’enregistrement.
+![Configuring an export schedule](schedule-configuration-high-level.svg)
 
-**Choix proposé** — Plusieurs sites peuvent partager une planification. Chaque site peut suivre au plus une planification.
+#### Manual export
 
-![Configuration de la planification des exports](configuration-planification-haut-niveau.svg)
+**Goal** — Allow an editor to request publication of a new static copy of their site.
 
-#### Export manuel
+**Preconditions** — The editor is signed in and has permission to publish the configured site.
 
-**Objectif** — Permettre à un éditeur de demander la publication d’une nouvelle copie statique de son site.
+**Flow** — The tool accepts the request, fetches the content, generates a static copy and publishes it. The editor can check the result once background processing finishes.
 
-**Préconditions** — L’éditeur est connecté, dispose des droits sur le site et le site est configuré.
+**Failures** — Retrieval, generation or publication can fail. The tool records the outcome and the cause of the failure. The last published version must remain available.
 
-**Déroulement** — L’outil accepte la demande, récupère le contenu, génère la copie et la publie. L’éditeur peut consulter le résultat après le traitement en arrière-plan.
+![Manual export, including success and failure paths](manual-export-high-level.svg)
 
-**Échecs pris en compte** — Récupération, génération ou publication. Le résultat et son motif sont enregistrés. La dernière version publiée doit rester disponible.
+#### Scheduled export
 
-![Export manuel, avec succès et échecs](export-manuel-haut-niveau.svg)
+**Goal** — Update the public copy automatically when the export is due.
 
-#### Export planifié
+**Preconditions** — The site and its schedule are configured.
 
-**Objectif** — Actualiser automatiquement la copie publique à l’échéance configurée.
+**Flow** — The schedule triggers a background request. Under the proposed design, a complete check can skip publication if nothing has changed and no manual request forces a full export.
 
-**Préconditions** — Le site et sa planification sont configurés.
+**Failures** — If retrieval, generation or publication fails, the last published version remains available.
 
-**Déroulement** — L’échéance déclenche une demande en arrière-plan. Selon la conception proposée, une vérification complète peut éviter la publication si rien n’a changé et qu’aucune demande manuelle ne force l’export.
+![Scheduled export, including success and failure paths](scheduled-export-high-level.svg)
 
-**Échecs pris en compte** — Récupération, génération ou publication, avec maintien de la dernière version publiée.
+### Detailed sequences
 
-![Export planifié, avec succès et échecs](export-planifie-haut-niveau.svg)
+## Class diagram
 
-### Séquences détaillées
+## Database schema
 
-
-
-## Diagramme de classes
-
-
-## Schéma de la base de données
-
-[Consulter le modèle de données et sa source DBML](../database/README.md)
+[View the data model and its DBML source](../database/README.md)

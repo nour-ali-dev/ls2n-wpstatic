@@ -1,19 +1,19 @@
-# WPStatic — Export statique des sites WordPress du LS2N
+# WPStatic — Static exports for LS2N WordPress sites
 
-Les éditeurs mettent à jour leurs sites dans le WordPress interne du LS2N. WPStatic doit produire une copie statique que les visiteurs peuvent consulter sur un serveur public. Si un export échoue, la dernière copie publiée doit rester accessible.
+Editors update their sites on LS2N’s internal WordPress installation. WPStatic will create static copies that visitors can browse on a public web server. If an export fails, the last published copy must remain available.
 
-## Première étape
+## First milestone
 
-Le [jalon v1](https://github.com/nour-ali-dev/ls2n-wpstatic/milestone/1) vise un export en ligne de commande. Pour chaque site indiqué dans un fichier CSV, le programme Java doit vérifier la configuration, lancer Wget et signaler le résultat. Une erreur sur un site ne doit pas bloquer les suivants.
+The [v1 milestone](https://github.com/nour-ali-dev/ls2n-wpstatic/milestone/1) focuses on command-line exports. For each site listed in a CSV file, the Java program must validate the configuration, run Wget and report the result. If one site fails, the program must continue with the remaining sites.
 
-Les [tickets du projet](https://github.com/nour-ali-dev/ls2n-wpstatic/issues) indiquent les fonctionnalités prévues et leur avancement.
+The [project issues](https://github.com/nour-ali-dev/ls2n-wpstatic/issues) track planned features and progress.
 
 ## Documentation
 
-- [Exigences et critères de vérification](docs/exigences.md)
-- [Diagrammes de séquence](docs/diagrams/README.md)
-- [Architecture proposée](docs/architecture.md)
-- [Échanges entre le backend et le moteur](docs/contracts/README.md)
-- [Modèle de données et source DBML](docs/database/README.md)
-- [Choix de conception et questions ouvertes](docs/decisions.md)
-- [Comptes rendus des réunions](docs/reunions/README.md)
+- [Requirements and acceptance criteria](docs/requirements.md)
+- [Sequence diagrams](docs/diagrams/README.md)
+- [Proposed architecture](docs/architecture.md)
+- [Backend and export engine interface](docs/contracts/README.md)
+- [Data model and DBML source](docs/database/README.md)
+- [Design decisions and open questions](docs/decisions.md)
+- [Meeting notes](docs/meetings/README.md)

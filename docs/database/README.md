@@ -1,32 +1,32 @@
-# Modèle de données proposé
+# Proposed data model
 
-[Source DBML](schema.dbml) · [Diagramme en pleine taille](schema.svg) · [Décisions](../decisions.md)
+[DBML source](schema.dbml) · [Full-size diagram](schema.svg) · [Design decisions](../decisions.md)
 
-![Relations entre les 11 tables de WPStatic](schema.svg)
+![Relationships between the 11 WPStatic tables](schema.svg)
 
-## Lecture du modèle
+## Reading the model
 
-Les symboles PK, FK, U et ? désignent la clé primaire, une clé étrangère, une valeur unique et une valeur facultative. Les contraintes composites figurent dans la source DBML. Le modèle cible MySQL à ce stade. Il faudra le traduire en migrations après validation de la pile technique.
+The diagram uses `PK` for a primary key, `FK` for a foreign key, `U` for a unique value and `?` for an optional value. The DBML source lists composite constraints. The model currently targets MySQL. Once the team confirms the technology stack, the next step is to write database migrations.
 
-| Tables | Rôle |
+| Tables | Purpose |
 | --- | --- |
-| `User`, `UserToken` | Comptes, statut et activation |
-| `Site`, `SiteEditor` | Paramètres de publication et affectations |
-| `Schedule` | Règle de récurrence partagée et prochaine échéance |
-| `Export`, `ExportRequester`, `ExportLog` | Travail, demandeurs distincts et journal |
-| `SiteResource` | Dernières empreintes publiées, uniques par site et URL |
-| `Notification`, `NotificationRecipient` | Message commun et état propre à chaque destinataire |
+| `User`, `UserToken` | Accounts, account status and activation |
+| `Site`, `SiteEditor` | Publication settings and editor assignments |
+| `Schedule` | Shared recurrence rule and next run time |
+| `Export`, `ExportRequester`, `ExportLog` | Export jobs, distinct requesters and event logs |
+| `SiteResource` | Latest published hashes, unique per site and URL |
+| `Notification`, `NotificationRecipient` | Shared message and per-recipient status |
 
-## Règles à tester en plus du schéma
+## Rules to test beyond the schema
 
-| Déclencheur initial | triggeredBy | scheduleId | retryOfId | forceFullExport initial |
+| Original trigger | triggeredBy | scheduleId | retryOfId | Initial forceFullExport |
 | --- | --- | --- | --- | --- |
-| MANUAL | Utilisateur autorisé | NULL | NULL | true |
-| SCHEDULED | NULL | Planification | NULL | false |
-| RETRY | Administrateur | NULL | Export échoué du même site | true |
+| MANUAL | Authorized user | NULL | NULL | true |
+| SCHEDULED | NULL | Schedule ID | NULL | false |
+| RETRY | Administrator | NULL | Failed export ID for the same site | true |
 
-Une demande manuelle ou une relance peut forcer un travail planifié encore en attente. L’opération doit enregistrer le demandeur et le changement de mode ensemble. Conserver la première date de demande de chaque personne.
+A manual request or retry can force a pending scheduled job to perform a full export. Record the requester and the mode change in the same transaction. Keep each requester’s earliest request time.
 
-Un site peut avoir au plus un travail `PENDING` et un `RUNNING`. Une contrainte unique globale sur le couple site et statut empêcherait aussi de conserver plusieurs succès passés. Tester les demandes concurrentes et la prise en charge d’un travail dans la base choisie.
+A site can have at most one `PENDING` job and one `RUNNING` job. A global unique constraint on site and status would also prevent the system from keeping multiple past successes. Test concurrent requests and job claiming in the chosen database.
 
-Un travail passe de `PENDING` à `RUNNING`, puis à `SUCCEEDED`, `FAILED` ou `SKIPPED`. Consigner les dates, le motif d’un saut et le résumé d’une erreur. Une vérification seule ne modifie jamais `SiteResource`.
+A job moves from `PENDING` to `RUNNING`, then to `SUCCEEDED`, `FAILED` or `SKIPPED`. Record timestamps, the reason for skipping a job and a summary of any error. A standalone change check must never update `SiteResource`.
