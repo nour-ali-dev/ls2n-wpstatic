@@ -32,7 +32,7 @@ le projet fournit `./mvnw`.
 ## Installation
 
 ```bash
-git clone https://github.com/BraKann/ls2n-wpstatic-test.git
+git clone https://github.com/nour-ali-dev/ls2n-wpstatic.git
 cd ls2n-wpstatic-test/wpstatic
 ```
 
@@ -75,7 +75,7 @@ Puis ouvrir http://localhost:8000.
 ## Format du CSV
 
 ```csv
-url,domain,dossier
+url,domaine,dossier
 https://example.com/,exemple.com,export/test
 https://books.toscrape.com/,books.toscrape.com,export/books
 ```
@@ -83,17 +83,20 @@ https://books.toscrape.com/,books.toscrape.com,export/books
 | Colonne | Description |
 |---|---|
 | `url` | Adresse du site. Ajouter le `/` final pour un sous-dossier. |
-| `domain` | Nom de domaine du site. |
+| `domaine` | Nom de domaine du site. |
 | `dossier` | Dossier de sortie, un par site. |
 
 ## Fonctionnement
 
 1. `CsvSiteReader` lit le CSV.
-2. `ExportService` lance `export.sh` pour chaque site.
-3. `ConsoleRunner` affiche le résultat (succès, durée).
+2. `SiteValidator` vérifie l'URL, le domaine et le dossier de chaque site.
+3. `ExportService` lance `export.sh` pour chaque site.
+4. `ConsoleRunner` affiche le résultat (succès, durée).
 
 Comportement de l'export :
 
+- Un site invalide est signalé et n'est pas exporté.
+- Si deux sites ont le même dossier, seul le premier est exporté.
 - Un site en échec ne bloque pas les suivants.
 - En cas d'échec, l'ancien export est conservé.
 - Un dossier non vide que le script n'a pas créé n'est jamais écrasé.
@@ -108,6 +111,7 @@ wpstatic/
 ├── mvnw, mvnw.cmd
 ├── export.sh                  # export d'un site avec wget
 ├── sites.csv                  # sites à exporter
+├── sites_2.csv                # autre exemple de configuration
 ├── export/                    # résultats (non versionnés)
 └── src/
     ├── main/
@@ -115,8 +119,9 @@ wpstatic/
     │   │   ├── WpstaticApplication.java   # démarrage
     │   │   ├── ConsoleRunner.java         # déroulement console
     │   │   ├── CsvSiteReader.java         # lecture du CSV
+    │   │   ├── SiteValidator.java         # vérification d'un site
     │   │   ├── ExportService.java         # lancement du script
-    │   │   ├── Site.java                  # url, dossier
+    │   │   ├── Site.java                  # url, domaine, dossier
     │   │   └── ResultatExport.java        # site, succès, durée
     │   └── resources/application.properties
     └── test/java/fr/ls2n/wpstatic/
@@ -136,3 +141,4 @@ wpstatic/
 - Les fichiers hébergés sur un autre domaine ne sont pas copiés.
 - Certains liens peuvent encore pointer vers le site d'origine.
 - Pas de planification, de base de données ni de gestion du nom de domaine.
+- Le serveur web n'est pas encore configuré avec.
