@@ -75,14 +75,15 @@ Puis ouvrir http://localhost:8000.
 ## Format du CSV
 
 ```csv
-url,dossier
-https://example.com/,export/test
-https://books.toscrape.com/,export/books
+url,domain,dossier
+https://example.com/,exemple.com,export/test
+https://books.toscrape.com/,books.toscrape.com,export/books
 ```
 
 | Colonne | Description |
 |---|---|
 | `url` | Adresse du site. Ajouter le `/` final pour un sous-dossier. |
+| `domain` | Nom de domaine du site. |
 | `dossier` | Dossier de sortie, un par site. |
 
 ## Fonctionnement

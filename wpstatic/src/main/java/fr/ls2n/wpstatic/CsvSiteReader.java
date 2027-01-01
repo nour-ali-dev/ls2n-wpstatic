@@ -19,7 +19,7 @@ public class CsvSiteReader {
                 .filter(line -> !line.isBlank())
                 .map(line -> {
                     String[] parts = line.split(",");
-                    return new Site(parts[0].trim(), parts[1].trim());
+                    return new Site(parts[0].trim(), parts[1].trim(), parts[2].trim());
                 })
                 .toList();
     }

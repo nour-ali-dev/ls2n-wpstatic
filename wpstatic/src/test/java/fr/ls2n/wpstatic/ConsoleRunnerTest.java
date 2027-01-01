@@ -17,8 +17,8 @@ class ConsoleRunnerTest {
 
     @Test
     void continueApresUnEchec() throws Exception {
-        var a = new Site("https://a.fr/", "export/a");
-        var b = new Site("https://b.fr/", "export/b");
+        var a = new Site("https://a.fr/", "a.fr", "export/a");
+        var b = new Site("https://b.fr/", "b.fr", "export/b");
         when(reader.readSites("sites.csv")).thenReturn(List.of(a, b));
         when(exportService.exportSite(a)).thenReturn(new ResultatExport(a, false, Duration.ZERO));
         when(exportService.exportSite(b)).thenReturn(new ResultatExport(b, true, Duration.ZERO));
