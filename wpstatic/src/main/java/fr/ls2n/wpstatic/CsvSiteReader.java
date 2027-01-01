@@ -18,7 +18,7 @@ public class CsvSiteReader {
                 .skip(1)
                 .filter(line -> !line.isBlank())
                 .map(line -> {
-                    String[] parts = line.split(",");
+                    String[] parts = line.split(",", -1);
                     return new Site(parts[0].trim(), parts[1].trim(), parts[2].trim());
                 })
                 .toList();

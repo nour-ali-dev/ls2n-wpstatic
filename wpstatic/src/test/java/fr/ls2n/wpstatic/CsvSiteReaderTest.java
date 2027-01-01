@@ -26,7 +26,7 @@ class CsvSiteReaderTest {
 
     @Test
     void litLesSitesSansLEnTete() throws IOException {
-        var sites = lire("url,dossier\nhttps://a.fr/,export/a\nhttps://b.fr/,export/b\n");
+        var sites = lire("url,domaine,dossier\nhttps://a.fr/,a.fr,export/a\nhttps://b.fr/,b.fr,export/b\n");
 
         assertEquals(List.of(
                 new Site("https://a.fr/", "a.fr", "export/a"),

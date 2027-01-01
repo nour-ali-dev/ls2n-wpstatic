@@ -67,7 +67,7 @@ public class SiteValidator {
         }
 
         try {
-            Path parent = Path.of(dossier);
+            Path parent = Path.of(dossier).toAbsolutePath();
             while (parent != null && !Files.exists(parent)) {
                 parent = parent.getParent();
             }
