@@ -29,20 +29,20 @@ class CsvSiteReaderTest {
         var sites = lire("url,dossier\nhttps://a.fr/,export/a\nhttps://b.fr/,export/b\n");
 
         assertEquals(List.of(
-                new Site("https://a.fr/", "export/a"),
-                new Site("https://b.fr/", "export/b")), sites);
+                new Site("https://a.fr/", "a.fr", "export/a"),
+                new Site("https://b.fr/", "b.fr", "export/b")), sites);
     }
 
     @Test
     void ignoreLesEspacesEtLesLignesVides() throws IOException {
-        var sites = lire("url,dossier\n\n https://a.fr/ , export/a \n   \n");
+        var sites = lire("url,domaine,dossier\n\n https://a.fr/ , a.fr , export/a \n   \n");
 
-        assertEquals(List.of(new Site("https://a.fr/", "export/a")), sites);
+        assertEquals(List.of(new Site("https://a.fr/", "a.fr", "export/a")), sites);
     }
 
     @Test
     void renvoieUneListeVideSIlNYAQueLEnTete() throws IOException {
-        assertEquals(List.of(), lire("url,dossier\n"));
+        assertEquals(List.of(), lire("url,domaine,dossier\n"));
     }
 
     @Test

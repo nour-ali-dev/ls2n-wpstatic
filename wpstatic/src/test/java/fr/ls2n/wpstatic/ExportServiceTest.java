@@ -48,7 +48,7 @@ class ExportServiceTest {
     void exporteUnSite() {
         Path sortie = tmp.resolve("site");
 
-        var resultat = service.exportSite(new Site(url, sortie.toString()));
+        var resultat = service.exportSite(new Site(url, "localhost", sortie.toString()));
 
         assertTrue(resultat.succes());
         assertTrue(Files.exists(sortie.resolve("index.html")));
@@ -57,7 +57,7 @@ class ExportServiceTest {
     @Test
     void conserveLAncienExportSiLeSiteNeRepondPlus() {
         Path sortie = tmp.resolve("site");
-        var site = new Site(url, sortie.toString());
+        var site = new Site(url, "localhost", sortie.toString());
         service.exportSite(site);
         serveur.stop(0);
 
@@ -71,7 +71,7 @@ class ExportServiceTest {
     void nEcrasePasUnDossierEtranger() throws IOException {
         Path fichier = Files.writeString(tmp.resolve("important.txt"), "à garder");
 
-        var resultat = service.exportSite(new Site(url, tmp.toString()));
+        var resultat = service.exportSite(new Site(url, "localhost", tmp.toString()));
 
         assertFalse(resultat.succes());
         assertTrue(Files.exists(fichier));
