@@ -1,2 +1,2 @@
-url,dossier
-https://example.com/,export/test
+url,domaine,dossier
+https://example.com/,example.com,export/test

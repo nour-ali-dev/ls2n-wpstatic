@@ -25,6 +25,7 @@ class ExportService <<Service>> {
 
 class Site <<record>> {
   + url : String
+  + Domaine : String
   + dossier : String
 }
 
