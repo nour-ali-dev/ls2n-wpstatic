@@ -49,13 +49,13 @@ Lancer les tests :
 Exporter les sites de `sites.csv` :
 
 ```bash
-./mvnw spring-boot:run
+WPSTATIC_CONSOLE_ENABLED=true ./mvnw spring-boot:run
 ```
 
 Utiliser un autre fichier CSV :
 
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments=autre.csv
+WPSTATIC_CONSOLE_ENABLED=true ./mvnw spring-boot:run -Dspring-boot.run.arguments=autre.csv
 ```
 
 Exporter un seul site, sans Java :
@@ -71,6 +71,31 @@ python3 -m http.server 8000 -d export/test
 ```
 
 Puis ouvrir http://localhost:8000.
+
+## Backend engine integration
+
+Inject `fr.ls2n.wpstatic.engine.ExportEngine` and call `export(request)` once per
+site and attempt. The caller owns authorization, destination locking and persistence.
+Spring selects the only current adapter by default (`wpstatic.export.engine=legacy`).
+The CSV runner is a separate, opt-in V1 entry point (`WPSTATIC_CONSOLE_ENABLED=true`).
+
+Supply a unique UUID per attempt, a stable site UUID, an HTTP(S) source URI,
+the public hostname and an authorized, dedicated destination path. The adapter
+rejects URL user information and symlinks in the destination path. Keep secrets
+out of query strings too, since V1 prints URLs to the console. Run V1 from
+`wpstatic/` with Bash and GNU Wget. Use isolated test destinations only.
+V1 replaces directories non-atomically and can accept incomplete downloads.
+It always attempts a full export regardless of `forceFullExport` and
+`previousResources`. It never returns `UNCHANGED`.
+
+- `SUCCESS` with `UNVERIFIED` means the script reported success. Publication
+  is unconfirmed. A script failure can also leave publication uncertain.
+- A rejected request returns `FAILED` and `NOT_PUBLISHED` before script execution.
+- V1 inherits console output. It returns no captured logs or resource hashes.
+- Resource maps associate original absolute URLs with SHA-256 digests. Pass only
+  a trusted baseline for this site. Preserve stored hashes when results lack a map.
+  After an unverified outcome, treat the baseline as stale until reconciled.
+  Replace it only on verified success with a complete manifest.
 
 ## Format du CSV
 
