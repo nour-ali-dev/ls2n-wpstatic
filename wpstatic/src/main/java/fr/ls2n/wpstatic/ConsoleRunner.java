@@ -5,9 +5,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
+@ConditionalOnProperty(name = "wpstatic.console.enabled", havingValue = "true")
 public class ConsoleRunner implements CommandLineRunner {
 
     private final ExportService exportService;
